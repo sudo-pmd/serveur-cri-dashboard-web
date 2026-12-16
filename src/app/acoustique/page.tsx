@@ -14,7 +14,7 @@ import {
   YAxis,
   ZAxis,
 } from 'recharts';
-import { AudioWaveform, Info, Mic, Radio, Thermometer } from 'lucide-react';
+import { AudioWaveform, Info, Radio, Thermometer, Volume2 } from 'lucide-react';
 import { ChartTip, type TipRow } from '@/components/ui/ChartTooltip';
 import { CardHeader, GlassCard, Stagger } from '@/components/ui/GlassCard';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -41,7 +41,7 @@ interface SoundDatum {
 }
 
 export default function AcoustiquePage() {
-  const { rows, sounds, latestSound, soundLoading, soundError, espOnline, now } =
+  const { history, snapshot, sounds, latestSound, soundLoading, soundError, espOnline, now } =
     useTelemetry();
 
   const dbValues = useMemo(
@@ -59,7 +59,7 @@ export default function AcoustiquePage() {
     [sounds],
   );
 
-  const fanPoints = useMemo(() => toFanSoundPoints(rows), [rows]);
+  const fanPoints = useMemo(() => toFanSoundPoints(history), [history]);
   const normalFan = useMemo(() => fanPoints.filter((p) => !p.anomalie), [fanPoints]);
   const anomalyFan = useMemo(() => fanPoints.filter((p) => p.anomalie), [fanPoints]);
 
@@ -121,7 +121,7 @@ export default function AcoustiquePage() {
             <div className="relative grid h-16 w-16 place-items-center">
               <span className="absolute inset-0 rounded-full border border-violet-400/20 animate-ping-slow" />
               <span className="absolute inset-2 rounded-full border border-violet-400/30 bg-violet-500/10" />
-              <Mic className="relative h-6 w-6 text-violet-300" />
+              <Volume2 className="relative h-6 w-6 text-violet-300" />
             </div>
             <h2 className="mt-4 text-lg font-bold text-slate-50">
               Aucune mesure acoustique reçue
@@ -146,7 +146,7 @@ export default function AcoustiquePage() {
             <div className="flex flex-wrap items-end justify-between gap-5">
               <div className="min-w-0">
                 <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
-                  <Mic className="h-4 w-4 text-violet-300" />
+                  <Volume2 className="h-4 w-4 text-violet-300" />
                   Niveau sonore instantané
                 </div>
                 <div className="mt-2.5 flex flex-wrap items-end gap-3">
@@ -221,6 +221,18 @@ export default function AcoustiquePage() {
                 entre {SOUND_ACTIVE_DB} et {SOUND_ALERT_DB} dB, alerte au-delà de {SOUND_ALERT_DB} dB.
                 Le statut affiché est celui transmis par l’ESP32.
               </p>
+              {snapshot && (
+                <p className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+                  <span className="inline-flex max-w-full flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-full border border-slate-800 bg-slate-950/50 px-2.5 py-1">
+                    <Volume2 className="h-3 w-3 shrink-0 text-violet-300" />
+                    <span>Fusion MATLAB :</span>
+                    <span className="num text-slate-300">{fmt(snapshot.row.son_db, 1)} dB</span>
+                    {snapshot.row.son_source ? (
+                      <span className="break-all text-slate-500">{snapshot.row.son_source}</span>
+                    ) : null}
+                  </span>
+                </p>
+              )}
             </div>
           </GlassCard>
         </Stagger>

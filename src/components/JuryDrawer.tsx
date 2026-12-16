@@ -7,6 +7,7 @@ import { BookOpen, CheckCircle2, X } from 'lucide-react';
 import { useTelemetry } from '@/hooks/useTelemetry';
 import { formatMs, isRetainedModel, shortModelName } from '@/lib/benchmark';
 import {
+  CYBER_ALERT_SCORE,
   DISK_ALERT_FREE_PCT,
   DISK_TOTAL_GO,
   PC_STALE_MS,
@@ -15,13 +16,7 @@ import {
 } from '@/lib/constants';
 import { diskFreePct, rulValues } from '@/lib/derive';
 import { fmt, fmtInt, formatAge, soundTimestamp } from '@/lib/format';
-import {
-  CYBER_ALERT_SCORE,
-  cyberLabel,
-  etatLabel,
-  scenarioLabel,
-  soundTone,
-} from '@/lib/theme';
+import { cyberLabel, etatLabel, scenarioLabel, soundTone } from '@/lib/theme';
 import type { MetricsFields, MetricsSnapshot, SoundRow, BenchmarkRow } from '@/lib/types';
 
 interface Algorithm {
@@ -123,7 +118,7 @@ function buildJuryContent({
         { label: 'RUL mémoire', value: rulText(rul.memoire) },
         { label: 'Température / pente', value: `${fmt(row?.temp_c, 1)} °C · ${fmt(row?.pente_temp, 2)} °C/min` },
         { label: 'Espace libre', value: freePct !== null ? `${fmt(row?.disk_go, 0)} Go (${fmt(freePct, 1)} %)` : '—' },
-        { label: 'Fourchette RUL', value: `${fmt(rul.bas, 0)} – ${fmt(rul.haut, 0)} min` },
+        { label: 'Fourchette RUL', value: `${fmt(row?.rul_bas, 0)} – ${fmt(row?.rul_haut, 0)} min` },
         { label: 'Source', value: snapshot?.source === 'current' ? 'etat_courant_cri (1,2 s)' : 'historique (repli)' },
       ],
     };

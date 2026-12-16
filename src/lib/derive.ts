@@ -55,9 +55,23 @@ export function isStableRulValue(rul: number | null | undefined): boolean {
   return !isNum(rul) || rul < 0;
 }
 
-export function isStableRul(row: Pick<MetricsFields, 'rul_min'> | null | undefined): boolean {
+export function isStableRul(
+  row:
+    | {
+        rul_min?: number | null;
+        rul_thermique_min?: number | null;
+        rul_globale_min?: number | null;
+      }
+    | null
+    | undefined,
+): boolean {
   if (!row) return true;
-  return isStableRulValue(rulValues(row).globale);
+  const globale = isNum(row.rul_globale_min)
+    ? row.rul_globale_min
+    : isNum(row.rul_thermique_min)
+      ? row.rul_thermique_min
+      : row.rul_min;
+  return isStableRulValue(globale);
 }
 
 /** Tonalité d'une valeur de RUL : stable = émeraude, critique sous 30 min, sinon ambre. */
