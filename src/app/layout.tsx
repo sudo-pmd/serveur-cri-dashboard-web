@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     template: '%s · Un serveur sous surveillance',
   },
   description:
-    'Supervision Prédictive & Sécurité — Serveur CRI : détection des anomalies, capteur acoustique ESP32, cybersécurité, RUL multi-composants et benchmark des modèles.',
+    'Un serveur sous surveillance — Supervision Prédictive & Sécurité du serveur du CRI, École Polytechnique de Thiès (EPT) : détection des anomalies, capteur acoustique ESP32, cybersécurité, RUL et benchmark des modèles.',
   applicationName: 'Un serveur sous surveillance',
 };
 

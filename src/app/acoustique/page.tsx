@@ -41,7 +41,7 @@ interface SoundDatum {
 }
 
 export default function AcoustiquePage() {
-  const { history, snapshot, sounds, latestSound, soundLoading, soundError, espOnline, now } =
+  const { history, sounds, latestSound, soundLoading, soundError, espOnline, now } =
     useTelemetry();
 
   const dbValues = useMemo(
@@ -102,17 +102,7 @@ export default function AcoustiquePage() {
       <PageHeader
         eyebrow="Capteur acoustique ESP32 · Flux direct"
         title="Acoustique de la salle serveur"
-        description="Le micro ESP32 (carte KY-037) publie une mesure toutes les 2 secondes dans mesures_son_cri. Cette page lit ce flux en direct, même lorsque le PC MATLAB est hors ligne."
-        actions={
-          <>
-            <StatusPill tone={espOnline ? 'violet' : 'slate'} dot pulse={espOnline}>
-              {espOnline ? 'ESP32 en direct' : 'ESP32 hors ligne'}
-            </StatusPill>
-            <span className="num rounded-full border border-slate-800/80 bg-slate-900/70 px-3 py-1.5 text-[11px] text-slate-400 backdrop-blur-md">
-              60 dernières mesures · 2 s
-            </span>
-          </>
-        }
+        description="Le micro ESP32 mesure le niveau sonore de la salle en continu. Le vu-mètre, la courbe en direct et le croisement avec le ventilateur se mettent à jour automatiquement."
       />
 
       {noSound && (
@@ -221,18 +211,9 @@ export default function AcoustiquePage() {
                 entre {SOUND_ACTIVE_DB} et {SOUND_ALERT_DB} dB, alerte au-delà de {SOUND_ALERT_DB} dB.
                 Le statut affiché est celui transmis par l’ESP32.
               </p>
-              {snapshot && (
-                <p className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
-                  <span className="inline-flex max-w-full flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-full border border-slate-800 bg-slate-950/50 px-2.5 py-1">
-                    <Volume2 className="h-3 w-3 shrink-0 text-violet-300" />
-                    <span>Fusion MATLAB :</span>
-                    <span className="num text-slate-300">{fmt(snapshot.row.son_db, 1)} dB</span>
-                    {snapshot.row.son_source ? (
-                      <span className="break-all text-slate-500">{snapshot.row.son_source}</span>
-                    ) : null}
-                  </span>
-                </p>
-              )}
+              <p className="mt-2 text-xs leading-relaxed text-slate-500">
+                Une mesure arrive toutes les 2 secondes, directement depuis la carte ESP32.
+              </p>
             </div>
           </GlassCard>
         </Stagger>
@@ -246,12 +227,7 @@ export default function AcoustiquePage() {
               <CardHeader
                 icon={<AudioWaveform className="h-4 w-4 text-violet-300" />}
                 title="Évolution en direct du niveau sonore"
-                subtitle="Flux ESP32 — mesures_son_cri, 60 dernières mesures (une toutes les 2 s)"
-                right={
-                  <StatusPill tone={espOnline ? 'violet' : 'slate'} dot pulse={espOnline}>
-                    {espOnline ? 'Temps réel' : 'Dernier état'}
-                  </StatusPill>
-                }
+                subtitle="Flux ESP32 — 60 dernières mesures (une toutes les 2 s)"
               />
 
               <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-slate-400">
@@ -384,7 +360,7 @@ export default function AcoustiquePage() {
             <CardHeader
               icon={<Thermometer className="h-4 w-4 text-amber-300" />}
               title="Croisement ventilateur × bruit"
-              subtitle="Régime du ventilateur (%) contre niveau sonore (dB), issu du flux MATLAB"
+              subtitle="Régime du ventilateur (%) contre niveau sonore (dB)"
               right={
                 <StatusPill tone={fanPoints.length > 0 ? 'cyan' : 'slate'} dot>
                   {fanPoints.length > 0 ? `${fanPoints.length} points` : 'En attente MATLAB'}

@@ -244,16 +244,35 @@ export default function OverviewPage() {
         actions={
           <>
             {row && (
-              <StatusPill
-                tone={scenarioTone(row.scenario)}
-                dot
-                pulse={row.etat_code === 2}
-                title="Scénario actif transmis par MATLAB"
+              <span
+                className={cn(
+                  'inline-flex h-10 items-center gap-2 rounded-full border px-4 text-[11px] font-semibold uppercase tracking-[0.1em]',
+                  row.etat_code === 2
+                    ? 'border-rose-500/40 bg-rose-500/10 text-rose-300'
+                    : row.etat_code === 1
+                      ? 'border-amber-500/40 bg-amber-500/10 text-amber-300'
+                      : 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300',
+                )}
               >
+                <span className="relative inline-flex h-1.5 w-1.5 shrink-0">
+                  {row.etat_code === 2 && (
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-400 opacity-75" />
+                  )}
+                  <span
+                    className={cn(
+                      'relative inline-flex h-1.5 w-1.5 rounded-full',
+                      row.etat_code === 2
+                        ? 'bg-rose-400'
+                        : row.etat_code === 1
+                          ? 'bg-amber-400'
+                          : 'bg-emerald-400',
+                    )}
+                  />
+                </span>
                 Scénario · {scenarioLabel(row.scenario)}
-              </StatusPill>
+              </span>
             )}
-            <div className="flex items-center gap-1.5 rounded-full border border-slate-800/80 bg-slate-900/70 p-1 backdrop-blur-md">
+            <div className="inline-flex h-10 items-center gap-1 rounded-full border border-slate-800/80 bg-slate-900/70 p-1 backdrop-blur-md">
               <button
                 type="button"
                 onClick={refresh}
@@ -269,7 +288,7 @@ export default function OverviewPage() {
                 aria-pressed={autoRefresh}
                 title="Activer ou désactiver le rafraîchissement automatique"
                 className={cn(
-                  'num rounded-full border px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] transition-colors',
+                  'num inline-flex h-8 items-center rounded-full border px-3.5 text-[10px] font-semibold uppercase tracking-[0.1em] transition-colors',
                   autoRefresh
                     ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-300'
                     : 'border-transparent text-slate-400 hover:text-slate-200',
@@ -282,15 +301,7 @@ export default function OverviewPage() {
         }
       />
 
-      <div className="flex flex-wrap items-center gap-3">
-        <PcStatusBadge />
-        {at && (
-          <span className="num text-[11px] text-slate-500">
-            Dernier UPSERT etat_courant_cri : {formatClock(at)}
-            {row?.pc_timestamp ? ` · horloge PC : ${row.pc_timestamp}` : ''}
-          </span>
-        )}
-      </div>
+      <PcStatusBadge />
 
       {error && !tableMissing && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-500/30 bg-rose-500/[0.07] px-4 py-3 text-xs text-rose-200">
@@ -680,12 +691,7 @@ export default function OverviewPage() {
               <CardHeader
                 icon={<Volume2 className="h-4 w-4 text-violet-300" />}
                 title="Température serveur vs niveau sonore ESP32"
-                subtitle="Double axe : télémétrie MATLAB (gauche) et capteur acoustique ESP32 en direct (droite)"
-                right={
-                  <StatusPill tone="violet" dot pulse={espOnline}>
-                    {espOnline ? 'ESP32 en direct' : 'ESP32 hors ligne'}
-                  </StatusPill>
-                }
+                subtitle="Double axe : température du serveur (gauche) et niveau sonore de la salle (droite)"
               />
 
               <div className="mt-4 flex flex-wrap items-center gap-4 text-[11px] text-slate-400">
@@ -695,7 +701,7 @@ export default function OverviewPage() {
                 </span>
                 <span className="flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full" style={{ backgroundColor: HEX.violet }} />
-                  Niveau sonore ESP32 [Live] (dB)
+                  Niveau sonore ESP32 (dB)
                 </span>
                 <span className="num ml-auto text-slate-500">
                   Seuil activité {SOUND_ACTIVE_DB} dB · critique {TEMP_CRITICAL_C} °C

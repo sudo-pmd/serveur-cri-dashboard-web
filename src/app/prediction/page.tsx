@@ -31,7 +31,6 @@ import { CardHeader, GlassCard, Stagger } from '@/components/ui/GlassCard';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Sparkline } from '@/components/ui/Sparkline';
 import { StatusPill } from '@/components/ui/StatusPill';
-import { PcStatusBadge } from '@/components/status/PcStatusBadge';
 import { useTelemetry } from '@/hooks/useTelemetry';
 import { cn } from '@/lib/cn';
 import {
@@ -371,8 +370,6 @@ export default function PredictionPage() {
           )
         }
       />
-
-      <PcStatusBadge size="sm" />
 
       {loading && !row && (
         <GlassCard interactive={false} className="p-10">

@@ -25,7 +25,6 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { CardHeader, GlassCard, Stagger } from '@/components/ui/GlassCard';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { StatusPill } from '@/components/ui/StatusPill';
-import { PcStatusBadge } from '@/components/status/PcStatusBadge';
 import { useTelemetry } from '@/hooks/useTelemetry';
 import { cn } from '@/lib/cn';
 import {
@@ -237,7 +236,7 @@ export default function CyberPage() {
       <PageHeader
         eyebrow="Détection d’intrusions & journal des incidents"
         title="Cybersécurité du serveur CRI"
-        description="Trois vecteurs surveillés en continu par MATLAB : minage CPU caché, saturation réseau DDoS et force brute SSH. Le journal reprend les 60 derniers points d’historique, alertes comprises."
+        description="Trois vecteurs surveillés en continu : minage CPU caché, saturation réseau DDoS et force brute SSH. Le journal réunit les derniers événements enregistrés, alertes comprises."
         actions={
           <>
             {row && (
@@ -251,8 +250,6 @@ export default function CyberPage() {
           </>
         }
       />
-
-      <PcStatusBadge size="sm" />
 
       {loading && !row && (
         <GlassCard interactive={false} className="p-10">
@@ -545,7 +542,7 @@ export default function CyberPage() {
                 <CardHeader
                   icon={<ListFilter className="h-4 w-4 text-slate-300" />}
                   title="Journal des incidents"
-                  subtitle={`${filteredEvents.length} événement${filteredEvents.length > 1 ? 's' : ''} affiché${filteredEvents.length > 1 ? 's' : ''} sur ${history.length} points d’historique (échantillonnage 5 s + alertes)`}
+                                      subtitle={`${filteredEvents.length} événement${filteredEvents.length > 1 ? 's' : ''} affiché${filteredEvents.length > 1 ? 's' : ''} sur ${history.length} enregistrés`}
                   right={
                     <button
                       type="button"
