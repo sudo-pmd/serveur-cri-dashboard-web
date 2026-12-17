@@ -22,7 +22,7 @@ import { StatusPill } from '@/components/ui/StatusPill';
 import { VuMeter } from '@/components/VuMeter';
 import { useTelemetry } from '@/hooks/useTelemetry';
 import { cn } from '@/lib/cn';
-import { SOUND_ACTIVE_DB, SOUND_ALERT_DB } from '@/lib/constants';
+import { SOUND_ACTIVE_DB, SOUND_ALERT_DB, VU_MAX_DB, VU_MIN_DB } from '@/lib/constants';
 import { toFanSoundPoints, type FanSoundPoint } from '@/lib/derive';
 import { fmt, formatAge, formatClock, soundLabel, soundTimestamp } from '@/lib/format';
 import {
@@ -41,7 +41,7 @@ interface SoundDatum {
 }
 
 export default function AcoustiquePage() {
-  const { history, sounds, latestSound, soundLoading, soundError, espOnline, now } =
+  const { history, sounds, latestSound, soundLoading, soundError, espOnline, soundDuplicates, now } =
     useTelemetry();
 
   const dbValues = useMemo(
@@ -84,16 +84,9 @@ export default function AcoustiquePage() {
   const avgDb =
     dbValues.length > 0 ? dbValues.reduce((acc, v) => acc + v, 0) / dbValues.length : null;
 
-  const soundDomain: [number, number] =
-    dbValues.length > 0
-      ? [Math.max(0, Math.floor(Math.min(...dbValues) - 5)), 95]
-      : [30, 95];
-
-  const fanSonValues = fanPoints.map((p) => p.son_db);
-  const fanSonDomain: [number, number] =
-    fanSonValues.length > 0
-      ? [Math.max(0, Math.floor(Math.min(...fanSonValues) - 3)), Math.ceil(Math.max(...fanSonValues) + 3)]
-      : [30, 95];
+  const soundDomain: [number, number] = [VU_MIN_DB, VU_MAX_DB];
+  const fanSonDomain: [number, number] = [VU_MIN_DB, VU_MAX_DB];
+  const dupLabel = `${soundDuplicates} doublon${soundDuplicates > 1 ? 's' : ''} (date, heure) filtré${soundDuplicates > 1 ? 's' : ''}`;
 
   const noSound = !soundLoading && !latestSound;
 
@@ -207,7 +200,7 @@ export default function AcoustiquePage() {
               <VuMeter value={liveDb} peak={maxDb} />
               <p className="mt-3 flex items-start gap-1.5 text-[11px] leading-relaxed text-slate-500">
                 <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                Barre segmentée de 35 à 95 dB : zone normale sous {SOUND_ACTIVE_DB} dB, activité
+                Barre segmentée de {VU_MIN_DB} à {VU_MAX_DB} dB : zone normale sous {SOUND_ACTIVE_DB} dB, activité
                 entre {SOUND_ACTIVE_DB} et {SOUND_ALERT_DB} dB, alerte au-delà de {SOUND_ALERT_DB} dB.
                 Le statut affiché est celui transmis par l’ESP32.
               </p>
@@ -227,7 +220,7 @@ export default function AcoustiquePage() {
               <CardHeader
                 icon={<AudioWaveform className="h-4 w-4 text-violet-300" />}
                 title="Évolution en direct du niveau sonore"
-                subtitle="Flux ESP32 — 60 dernières mesures (une toutes les 2 s)"
+                subtitle={`Flux ESP32 — 60 dernières mesures (une toutes les 2 s) · ${dupLabel}`}
               />
 
               <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-slate-400">

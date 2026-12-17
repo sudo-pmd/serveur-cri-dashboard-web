@@ -9,6 +9,7 @@ import {
   GraduationCap,
   HelpCircle,
   QrCode,
+  Server,
   ShieldAlert,
   Volume2,
   X,
@@ -33,6 +34,18 @@ const SECTIONS: GuideSection[] = [
     ],
   },
   {
+    icon: Server,
+    title: 'Le serveur en direct',
+    lines: [
+      'La façade montre le bouton Power, les voyants Santé, Réseau et UID, les 8 baies disque et la jauge Datastore.',
+      'L’intérieur montre les 3 ventilateurs, les flux d’air (cyan frais → ambre → corail), les CPU et les barrettes mémoire ; le bloc arrière montre le processeur, la puissance et les alims.',
+      'Le module Micro ESP32 reste actif même quand le serveur est déconnecté. En haut, le bouton segmenté « Live BDD | CSV calé sur l’heure » change de mode.',
+      'En mode CSV calé sur l’heure, la carte « Détails » affiche la date et l’heure du relevé rejoué, avec l’écart par rapport à la date d’aujourd’hui (Aujourd’hui, Hier, il y a N jours…).',
+      'En mode Live BDD, la page montre les dernières mesures live (table mesures_serveur_live_cri). S’il n’y en a aucune pour le moment, un message l’indique. Si la commande MATLAB n’est pas disponible, la bascule reste possible localement dans l’interface (badge « Bascule locale »).',
+      'Survolez un élément pour son détail ; cliquez dessus pour ouvrir le panneau d’inspection en dessous.',
+    ],
+  },
+  {
     icon: Clock,
     title: 'Prédiction & RUL',
     lines: [
@@ -46,7 +59,7 @@ const SECTIONS: GuideSection[] = [
     icon: Volume2,
     title: 'Acoustique ESP32',
     lines: [
-      'Le vu-mètre couvre 35 à 95 dB : zone calme sous 60 dB, activité entre 60 et 80 dB, alerte au-delà de 80 dB.',
+      'Le vu-mètre couvre 38 à 65 dB : zone calme sous 49 dB, activité entre 49 et 60 dB, alerte au-delà de 60 dB.',
       'La crête indique le niveau maximal récent. Le statut (CALME, ACTIF, ALERTE) est celui transmis par le capteur.',
       'Le nuage ventilateur × bruit aide à repérer l’usure d’un roulement : un bruit qui monte avec le régime du ventilateur est suspect.',
     ],
@@ -56,7 +69,7 @@ const SECTIONS: GuideSection[] = [
     title: 'Cybersécurité',
     lines: [
       'Trois vecteurs sont surveillés : minage CPU caché (CPU vs puissance), saturation réseau DDoS (débit entrant) et force brute SSH (échecs par minute).',
-      'Le score cybersécurité va de 0 à 100 : risque modéré dès 25, risque élevé dès 50.',
+      'Le score cybersécurité est un Z-score MATLAB : vigilance dès 2,0, alerte dès 3,5.',
       'Le journal peut être filtré, recherché, puis exporté en CSV pour le rapport.',
     ],
   },

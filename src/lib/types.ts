@@ -1,4 +1,32 @@
-/** Colonnes métriques communes à etat_courant_cri et surveillance_serveur_cri. */
+/** Capteurs détaillés du châssis publiés par MATLAB dans capteurs_chassis (jsonb). */
+export interface ChassisExtraSensors {
+  temp_cpu1_c?: number | null;
+  temp_cpu2_c?: number | null;
+  temp_memoire_max_c?: number | null;
+  temp_alim_max_c?: number | null;
+  temp_max_c?: number | null;
+  disque_lecture_mo_s?: number | null;
+  disque_ecriture_mo_s?: number | null;
+  disque_latence_max_ms?: number | null;
+  datastore_libre_min_pct?: number | null;
+  ram_pct?: number | null;
+  ram_utilisee_go?: number | null;
+  ram_active_go?: number | null;
+  ram_ballon_mo?: number | null;
+  reseau_paquets_perdus?: number | null;
+  vm_allumees?: number | null;
+  vm_total?: number | null;
+  vcpu_actifs?: number | null;
+  cpu_ready_pct?: number | null;
+  alim1_w?: number | null;
+  alim2_w?: number | null;
+  alim_ok?: number | null;
+  alim_total?: number | null;
+  uptime_h?: number | null;
+  alarmes?: number | null;
+}
+
+/** Colonnes métriques communes à etat_courant_cri, surveillance_serveur_cri et mesures_serveur_live_cri. */
 export interface MetricsFields {
   pc_timestamp: string | null;
   t_sim_min: number | null;
@@ -32,6 +60,16 @@ export interface MetricsFields {
   scenario: string | null;
   /** Ancien nom de rul_thermique_min (historique non migré). */
   rul_min?: number | null;
+  // --- Métadonnées publiées par MATLAB ---
+  data_mode?: string | null;
+  son_mode?: string | null;
+  serveur_connecte?: boolean | null;
+  mesure_timestamp?: string | null;
+  temps_relatif_label?: string | null;
+  disk_ref_go?: number | null;
+  capteurs_chassis?: ChassisExtraSensors | null;
+  /** Ancien nom / schéma actuel de capteurs_chassis. */
+  details_materiel?: ChassisExtraSensors | null;
 }
 
 /** Ligne unique (id = 1) mise à jour par UPSERT par MATLAB. */
@@ -75,4 +113,14 @@ export interface BenchmarkRow {
   taux_faux_positifs_pct: number | null;
   score_auc: number | null;
   commentaire: string | null;
+}
+
+/** Ligne unique (id = 1) de commande_serveur_cri : pilotage MATLAB depuis l'interface. */
+export interface CommandRow {
+  id: number;
+  data_mode: string | null;
+  scenario: string | null;
+  esp32_live: boolean | null;
+  sync_now_token: number | null;
+  updated_at?: string | null;
 }

@@ -6,7 +6,7 @@ import { clamp, fmt } from '@/lib/format';
 
 const SEGMENTS = 60;
 const SPAN = VU_MAX_DB - VU_MIN_DB;
-const TICKS = [35, 45, 55, 60, 70, 80, 95];
+const TICKS = [38, 45, 49, 55, 60, 65];
 
 const LIT_STYLES = {
   emerald: 'bg-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.55)]',
@@ -23,7 +23,7 @@ function tickLeft(db: number): number {
   return clamp(((db - VU_MIN_DB) / SPAN) * 100, 2, 98);
 }
 
-/** Vu-mètre segmenté de 35 à 95 dB avec indicateur de crête. */
+/** Vu-mètre segmenté de 38 à 65 dB avec indicateur de crête. */
 export function VuMeter({ value, peak }: VuMeterProps) {
   const db = typeof value === 'number' && Number.isFinite(value) ? value : null;
   const peakDb = Math.max(

@@ -10,9 +10,29 @@ import {
   SWAP_WARN_MO,
   TEMP_CRITICAL_C,
 } from './constants';
-import { fmt, fmtInt } from './format';
+import { fmt, fmtInt, parseDate } from './format';
 import { isNum, type Tone } from './theme';
-import type { MetricsFields, SurveillanceRow } from './types';
+import type {
+  ChassisExtraSensors,
+  MetricsFields,
+  MetricsSnapshot,
+  SurveillanceRow,
+} from './types';
+
+/** Détails matériels : capteurs_chassis (nouveau nom) ou details_materiel (schéma actuel). */
+export function chassisOf(row: MetricsFields | null | undefined): ChassisExtraSensors {
+  return row?.capteurs_chassis ?? row?.details_materiel ?? {};
+}
+
+/** Horodatage du relevé : mesure_timestamp, sinon pc_timestamp, sinon date d'écriture BDD. */
+export function snapshotTime(snapshot: MetricsSnapshot | null | undefined): number | null {
+  if (!snapshot) return null;
+  return (
+    parseDate(snapshot.row.mesure_timestamp) ??
+    parseDate(snapshot.row.pc_timestamp) ??
+    parseDate(snapshot.at)
+  );
+}
 
 export type Priority = 'critique' | 'haute' | 'moyenne' | 'info';
 
@@ -81,10 +101,19 @@ export function rulTone(rul: number | null | undefined): Tone {
   return 'amber';
 }
 
-/** Pourcentage d'espace libre sur la capacité de référence du datastore. */
-export function diskFreePct(diskGo: number | null | undefined): number | null {
+/**
+ * Pourcentage d'espace libre du datastore : priorité à capteurs_chassis.datastore_libre_min_pct,
+ * puis au ratio disk_go / disk_ref_go, sinon capacité de repli DISK_TOTAL_GO.
+ */
+export function diskFreePct(
+  diskGo: number | null | undefined,
+  row?: MetricsFields | null,
+): number | null {
+  const chassisPct = chassisOf(row).datastore_libre_min_pct;
+  if (isNum(chassisPct)) return chassisPct;
   if (!isNum(diskGo)) return null;
-  return (diskGo / DISK_TOTAL_GO) * 100;
+  const ref = isNum(row?.disk_ref_go) && (row?.disk_ref_go as number) > 0 ? (row?.disk_ref_go as number) : DISK_TOTAL_GO;
+  return (diskGo / ref) * 100;
 }
 
 /** Tonalité du compteur d'échecs SSH par minute. */
@@ -132,7 +161,7 @@ export function buildRecommendations(
   const scenario = (row.scenario ?? '').toLowerCase();
   const critical = row.etat_code === 2;
   const rul = rulValues(row);
-  const freePct = diskFreePct(disk);
+  const freePct = diskFreePct(disk, row);
 
   if (critical) {
     recs.push({
@@ -173,7 +202,7 @@ export function buildRecommendations(
     recs.push({
       priority: 'haute',
       title: 'Analyser l’activité réseau et CPU',
-      detail: `Le score cyber atteint ${fmtInt(cyber)}/100. Contrôler les processus actifs, les débits entrants et sortants et les journaux SSH.`,
+      detail: `Le score cyber Z-score atteint ${fmt(cyber, 2)} (seuil d’alerte ${fmt(CYBER_ALERT_SCORE, 1)}, vigilance ${fmt(CYBER_WARN_SCORE, 1)}). Contrôler les processus actifs, les débits entrants et sortants et les journaux SSH.`,
     });
   }
 

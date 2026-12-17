@@ -199,7 +199,9 @@ export default function CyberPage() {
   const score = row?.score_cyber ?? null;
   const scoreTone = cyberTone(score);
   const scoreColor = HEX[scoreTone];
-  const scorePct = isNum(score) ? clamp(score, 0, 100) : 0;
+  // Échelle Z-score MATLAB : 0 à 5 pour la barre (vigilance 2,0 · alerte 3,5).
+  const SCORE_SCALE_MAX = 5;
+  const scorePct = isNum(score) ? clamp((score / SCORE_SCALE_MAX) * 100, 0, 100) : 0;
 
   const scenario = (row?.scenario ?? '').toLowerCase();
   const ssh = row?.ssh_echec_min ?? null;
@@ -245,7 +247,7 @@ export default function CyberPage() {
               </StatusPill>
             )}
             <span className="num rounded-full border border-slate-800/80 bg-slate-900/70 px-3 py-1.5 text-[11px] text-slate-400 backdrop-blur-md">
-              Score cyber {fmt(score, 0)} / 100
+              Score cyber Z {fmt(score, 2)}
             </span>
           </>
         }
@@ -288,8 +290,8 @@ export default function CyberPage() {
                         className="num text-4xl font-semibold leading-none tracking-tight"
                         style={{ color: scoreColor }}
                       >
-                        {fmtInt(score)}
-                        <span className="ml-1.5 text-base font-medium text-slate-400">/ 100</span>
+                        {fmt(score, 2)}
+                        <span className="ml-1.5 text-base font-medium text-slate-400">Z-score</span>
                       </p>
                       <StatusPill tone={scoreTone} dot pulse={scoreTone === 'ruby'}>
                         {cyberLabel(score)}
@@ -306,20 +308,20 @@ export default function CyberPage() {
                       />
                       <span
                         className="absolute -top-1 h-4 w-px bg-amber-400/70"
-                        style={{ left: `${CYBER_WARN_SCORE}%` }}
-                        title={`Vigilance à ${CYBER_WARN_SCORE}`}
+                        style={{ left: `${(CYBER_WARN_SCORE / SCORE_SCALE_MAX) * 100}%` }}
+                        title={`Vigilance à ${fmt(CYBER_WARN_SCORE, 1)}`}
                       />
                       <span
                         className="absolute -top-1 h-4 w-px bg-rose-400/80"
-                        style={{ left: `${CYBER_ALERT_SCORE}%` }}
-                        title={`Alerte à ${CYBER_ALERT_SCORE}`}
+                        style={{ left: `${(CYBER_ALERT_SCORE / SCORE_SCALE_MAX) * 100}%` }}
+                        title={`Alerte à ${fmt(CYBER_ALERT_SCORE, 1)}`}
                       />
                     </div>
                     <div className="num mt-2 flex max-w-xl justify-between text-[10px] text-slate-500">
                       <span>0</span>
-                      <span>Vigilance {CYBER_WARN_SCORE}</span>
-                      <span>Alerte {CYBER_ALERT_SCORE}</span>
-                      <span>100</span>
+                      <span>Vigilance {fmt(CYBER_WARN_SCORE, 1)}</span>
+                      <span>Alerte {fmt(CYBER_ALERT_SCORE, 1)}</span>
+                      <span>{SCORE_SCALE_MAX}</span>
                     </div>
                   </div>
                 </div>
@@ -489,7 +491,7 @@ export default function CyberPage() {
                               }
                               tipRows.push({
                                 label: 'Score cyber',
-                                value: fmtInt(d.score_cyber),
+                                value: fmt(d.score_cyber, 2),
                                 color: HEX[cyberTone(d.score_cyber)],
                               });
                               tipRows.push({
@@ -648,7 +650,7 @@ export default function CyberPage() {
                                 TONE_TEXT[rowScoreTone],
                               )}
                             >
-                              {fmtInt(r.score_cyber)}
+                              {fmt(r.score_cyber, 2)}
                             </td>
                             <td className="num px-3 py-3 text-right text-slate-300">
                               {fmt(r.cpu_ghz, 2)}

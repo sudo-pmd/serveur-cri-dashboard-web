@@ -32,6 +32,7 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { Sparkline } from '@/components/ui/Sparkline';
 import { StatusPill } from '@/components/ui/StatusPill';
 import { PcStatusBadge } from '@/components/status/PcStatusBadge';
+import { ServerChassis } from '@/components/ServerChassis';
 import { useTelemetry } from '@/hooks/useTelemetry';
 import { cn } from '@/lib/cn';
 import {
@@ -560,6 +561,11 @@ export default function OverviewPage() {
                 className="w-full"
               />
             </KpiCard>
+          </Stagger>
+
+          {/* Aperçu du châssis serveur — Le serveur en direct */}
+          <Stagger>
+            <ServerChassis variant="compact" />
           </Stagger>
 
           {/* 2 graphiques principaux */}

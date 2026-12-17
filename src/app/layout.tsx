@@ -18,12 +18,12 @@ const mono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: 'Un serveur sous surveillance — Serveur CRI',
-    template: '%s · Un serveur sous surveillance',
+    default: 'Serveur CRI',
+    template: '%s · Serveur CRI',
   },
   description:
     'Un serveur sous surveillance — Supervision Prédictive & Sécurité du serveur du CRI, École Polytechnique de Thiès (EPT) : détection des anomalies, capteur acoustique ESP32, cybersécurité, RUL et benchmark des modèles.',
-  applicationName: 'Un serveur sous surveillance',
+  applicationName: 'Serveur CRI',
 };
 
 export const viewport: Viewport = {

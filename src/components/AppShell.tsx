@@ -6,21 +6,32 @@ import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Activity,
+  AlertTriangle,
   BarChart3,
   Clock,
   HelpCircle,
+  Loader2,
   Menu,
   QrCode,
   Radar,
+  Server,
   ShieldAlert,
   Volume2,
   X,
   type LucideIcon,
 } from 'lucide-react';
-import { TelemetryProvider } from '@/hooks/useTelemetry';
+import { TelemetryProvider, useTelemetry } from '@/hooks/useTelemetry';
 import { HelpDrawer } from '@/components/HelpDrawer';
 import { QrModal } from '@/components/QrModal';
 import { cn } from '@/lib/cn';
+import { snapshotTime } from '@/lib/derive';
+import {
+  formatClock,
+  formatDate,
+  formatRelativeDayClock,
+  parseDate,
+  relativeDayLabel,
+} from '@/lib/format';
 
 interface NavItem {
   href: string;
@@ -35,6 +46,12 @@ const NAV_ITEMS: NavItem[] = [
     label: 'Supervision',
     short: 'Vue d’ensemble',
     icon: Activity,
+  },
+  {
+    href: '/serveur',
+    label: 'Serveur CRI',
+    short: 'Le serveur en direct',
+    icon: Server,
   },
   {
     href: '/prediction',
@@ -65,6 +82,144 @@ const NAV_ITEMS: NavItem[] = [
 function isActivePath(pathname: string, href: string): boolean {
   if (href === '/') return pathname === '/';
   return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+/* ------------------------------------------------------------------ */
+/* Pilotage MATLAB : Live BDD ↔ CSV calé sur l'heure                  */
+/* ------------------------------------------------------------------ */
+
+function ModeBar({ compact = false }: { compact?: boolean }) {
+  const {
+    dataMode,
+    setDataMode,
+    esp32Live,
+    setEsp32Live,
+    tempsRelatifLabel,
+    serverConnected,
+    commandError,
+    commandPending,
+    modeOverride,
+    snapshot,
+    latestLive,
+    liveOnline,
+    liveLoading,
+    now,
+  } = useTelemetry();
+
+  const isRejeu = dataMode === 'rejeu_reel';
+  const replayTs = snapshotTime(snapshot);
+  const liveTs = parseDate(latestLive?.created_at);
+
+  const replayClock =
+    replayTs !== null
+      ? formatRelativeDayClock(replayTs, now)
+      : tempsRelatifLabel ?? 'calé sur l’heure';
+  const replayTitle =
+    replayTs !== null
+      ? `Relevé CSV du ${formatDate(replayTs)} à ${formatClock(replayTs)} — ${relativeDayLabel(replayTs, now)}${
+          tempsRelatifLabel ? ` · ${tempsRelatifLabel}` : ''
+        }`
+      : 'Relevé CSV calé sur l’heure';
+
+  const liveClock =
+    liveTs !== null
+      ? formatRelativeDayClock(liveTs, now)
+      : liveLoading
+        ? 'chargement…'
+        : 'aucune mesure';
+  const liveTitle =
+    liveTs !== null
+      ? `Dernière mesure live du ${formatDate(liveTs)} à ${formatClock(liveTs)} — ${relativeDayLabel(liveTs, now)}`
+      : 'Aucune mesure dans mesures_serveur_live_cri pour le moment';
+
+  const timeBadge = isRejeu ? `CSV · ${replayClock}` : `Live · ${liveClock}`;
+  const timeTitle = isRejeu ? replayTitle : liveTitle;
+
+  return (
+    <div className={cn('flex flex-wrap items-center gap-1.5', compact && 'gap-1')}>
+      <div
+        className="inline-flex items-center rounded-full border border-slate-800/80 bg-slate-900/80 p-0.5"
+        role="group"
+        aria-label="Mode des données"
+      >
+        <button
+          type="button"
+          onClick={() => void setDataMode('direct')}
+          aria-pressed={!isRejeu}
+          className={cn(
+            'rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] transition-colors',
+            !isRejeu
+              ? 'bg-sky-500/25 text-sky-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'
+              : 'text-slate-400 hover:text-slate-200',
+          )}
+        >
+          Live BDD
+        </button>
+        <button
+          type="button"
+          onClick={() => void setDataMode('rejeu_reel')}
+          aria-pressed={isRejeu}
+          className={cn(
+            'rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] transition-colors',
+            isRejeu
+              ? 'bg-violet-500/25 text-violet-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'
+              : 'text-slate-400 hover:text-slate-200',
+          )}
+        >
+          CSV calé sur l’heure
+        </button>
+      </div>
+
+      <span
+        className={cn(
+          'num inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-medium',
+          isRejeu
+            ? serverConnected
+              ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200'
+              : 'border-amber-500/30 bg-amber-500/10 text-amber-200'
+            : liveTs !== null && liveOnline
+              ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200'
+              : 'border-sky-500/30 bg-sky-500/10 text-sky-200',
+        )}
+        title={timeTitle}
+      >
+        {timeBadge}
+      </span>
+
+      <button
+        type="button"
+        onClick={() => void setEsp32Live(!esp32Live)}
+        disabled={!isRejeu}
+        aria-pressed={esp32Live}
+        title={
+          isRejeu
+            ? 'Activer ou couper la trame sonore ESP32 dans le rejeu CSV'
+            : 'Disponible en mode CSV calé sur l’heure'
+        }
+        className={cn(
+          'inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] transition-colors',
+          esp32Live
+            ? 'border-violet-400/50 bg-violet-500/20 text-violet-100'
+            : 'border-slate-800 bg-slate-900/70 text-slate-500',
+          !isRejeu && 'cursor-not-allowed opacity-60',
+        )}
+      >
+        <Volume2 className="h-3 w-3" />
+        ESP32 {esp32Live ? 'Live' : 'Off'}
+      </button>
+
+      {commandPending && <Loader2 className="h-3.5 w-3.5 animate-spin text-sky-300" aria-label="Commande en cours" />}
+      {modeOverride && (
+        <span
+          title={`Bascule locale uniquement : ${commandError ?? 'MATLAB n’a pas confirmé le mode.'}`}
+          className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[10px] font-medium text-amber-200"
+        >
+          <AlertTriangle className="h-3 w-3" />
+          Bascule locale
+        </span>
+      )}
+    </div>
+  );
 }
 
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
@@ -192,50 +347,55 @@ function Shell({ children }: { children: ReactNode }) {
       </aside>
 
       {/* En-tête mobile */}
-      <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-slate-800/70 bg-[#050912]/85 px-3 py-2.5 backdrop-blur-xl lg:hidden">
-        <div className="flex min-w-0 flex-1 items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setDrawerOpen(true)}
-            aria-label="Ouvrir le menu de navigation"
-            aria-expanded={drawerOpen}
-            className={mobileIconButton}
-          >
-            <Menu className="h-5 w-5" />
-          </button>
-          <Link href="/" className="flex min-w-0 flex-1 items-center gap-2">
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl border border-sky-400/30 bg-gradient-to-br from-sky-500/25 via-slate-900 to-violet-500/20">
-              <Radar className="h-4 w-4 text-sky-300" />
-            </span>
-            <span className="min-w-0">
-              <span className="block truncate text-[12px] font-bold leading-tight tracking-tight text-slate-50">
-                Un serveur sous surveillance
+      <header className="sticky top-0 z-30 border-b border-slate-800/70 bg-[#050912]/85 backdrop-blur-xl lg:hidden">
+        <div className="flex items-center justify-between gap-2 px-3 py-2.5">
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              aria-label="Ouvrir le menu de navigation"
+              aria-expanded={drawerOpen}
+              className={mobileIconButton}
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+            <Link href="/" className="flex min-w-0 flex-1 items-center gap-2">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl border border-sky-400/30 bg-gradient-to-br from-sky-500/25 via-slate-900 to-violet-500/20">
+                <Radar className="h-4 w-4 text-sky-300" />
               </span>
-              <span className="block truncate text-[9px] leading-tight text-slate-400">
-                Supervision Prédictive &amp; Sécurité — Serveur CRI
+              <span className="min-w-0">
+                <span className="block truncate text-[12px] font-bold leading-tight tracking-tight text-slate-50">
+                  Un serveur sous surveillance
+                </span>
+                <span className="block truncate text-[9px] leading-tight text-slate-400">
+                  Supervision Prédictive &amp; Sécurité — Serveur CRI
+                </span>
               </span>
-            </span>
-          </Link>
+            </Link>
+          </div>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setHelpOpen(true)}
+              aria-label="Ouvrir l’aide"
+              title="Aide"
+              className={mobileIconButton}
+            >
+              <HelpCircle className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setQrOpen(true)}
+              aria-label="Afficher le QR Code mobile"
+              title="QR Code mobile"
+              className={mobileIconButton}
+            >
+              <QrCode className="h-4 w-4" />
+            </button>
+          </div>
         </div>
-        <div className="flex shrink-0 items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setHelpOpen(true)}
-            aria-label="Ouvrir l’aide"
-            title="Aide"
-            className={mobileIconButton}
-          >
-            <HelpCircle className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setQrOpen(true)}
-            aria-label="Afficher le QR Code mobile"
-            title="QR Code mobile"
-            className={mobileIconButton}
-          >
-            <QrCode className="h-4 w-4" />
-          </button>
+        <div className="border-t border-slate-800/50 px-3 py-1.5">
+          <ModeBar compact />
         </div>
       </header>
 
@@ -279,18 +439,21 @@ function Shell({ children }: { children: ReactNode }) {
 
       {/* Contenu principal */}
       <main className="lg:pl-[280px]">
-        {/* Barre supérieure desktop : actions discrètes */}
+        {/* Barre supérieure desktop : pilotage du mode + actions discrètes */}
         <div className="sticky top-0 z-30 hidden border-b border-slate-800/40 bg-[#050912]/70 backdrop-blur-xl lg:block">
-          <div className="mx-auto flex w-full max-w-[1440px] items-center justify-end gap-1 px-8 py-2">
-            <button type="button" onClick={() => setHelpOpen(true)} className={topBarButton}>
-              <HelpCircle className="h-3.5 w-3.5" />
-              Aide
-            </button>
-            <span className="h-4 w-px bg-slate-800" aria-hidden="true" />
-            <button type="button" onClick={() => setQrOpen(true)} className={topBarButton}>
-              <QrCode className="h-3.5 w-3.5" />
-              QR Code Mobile
-            </button>
+          <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-2 px-8 py-2">
+            <ModeBar />
+            <div className="flex items-center gap-1">
+              <button type="button" onClick={() => setHelpOpen(true)} className={topBarButton}>
+                <HelpCircle className="h-3.5 w-3.5" />
+                Aide
+              </button>
+              <span className="h-4 w-px bg-slate-800" aria-hidden="true" />
+              <button type="button" onClick={() => setQrOpen(true)} className={topBarButton}>
+                <QrCode className="h-3.5 w-3.5" />
+                QR Code Mobile
+              </button>
+            </div>
           </div>
         </div>
 

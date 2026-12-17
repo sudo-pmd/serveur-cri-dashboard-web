@@ -109,11 +109,11 @@ const STEPS: ChainStep[] = [
     id: 'supabase',
     number: '02',
     title: 'Base Supabase',
-    subtitle: 'PostgreSQL hébergé : 4 tables temps réel et Realtime',
+    subtitle: 'PostgreSQL hébergé : 6 tables temps réel et Realtime',
     flowLabel: 'Supabase',
     icon: Database,
     tone: 'emerald',
-    tags: ['PostgreSQL', '4 tables', 'Realtime'],
+    tags: ['PostgreSQL', '6 tables', 'Realtime'],
     points: [
       'etat_courant_cri : une seule ligne (id = 1) mise à jour par UPSERT par MATLAB ; l’application la lit toutes les 1,2 s.',
       'surveillance_serveur_cri : historique échantillonné toutes les 5 s et toutes les alertes ; l’application charge les 60 derniers points.',
@@ -125,6 +125,8 @@ const STEPS: ChainStep[] = [
       { k: 'surveillance_serveur_cri', v: 'Historique 5 s + alertes · 60 derniers points' },
       { k: 'mesures_son_cri', v: 'Flux ESP32 2 s · indépendant de MATLAB' },
       { k: 'benchmark_serveur_cri', v: 'Modèles, avance, AUC, faux positifs, temps (ms)' },
+      { k: 'mesures_serveur_live_cri', v: 'Mesures détaillées serveur (capteurs_chassis)' },
+      { k: 'commande_serveur_cri', v: 'Pilotage id = 1 : data_mode, scénario, esp32_live, sync_now_token' },
       { k: 'Accès', v: 'Clé anon publique · aucune clé serveur secrète' },
     ],
   },
@@ -170,8 +172,8 @@ const STEPS: ChainStep[] = [
       },
       {
         label: 'Score cybersécurité',
-        expr: 'score_cyber ∈ [0, 100]',
-        note: 'Croise charge CPU vs puissance (minage), débits réseau (DDoS) et échecs SSH par minute (force brute).',
+        expr: 'score_cyber = Z-score (seuil vigilance 2,0 · alerte 3,5)',
+        note: 'Croise charge CPU vs puissance (minage), débits réseau (DDoS) et échecs SSH par minute (force brute) ; échelle Z-score MATLAB.',
       },
     ],
   },
@@ -192,11 +194,11 @@ const STEPS: ChainStep[] = [
     specs: [
       {
         k: 'Pages',
-        v: 'Supervision · Prédiction & RUL · Acoustique ESP32 · Cybersécurité · Benchmark',
+        v: 'Supervision · Le serveur en direct · Prédiction & RUL · Acoustique ESP32 · Cybersécurité · Benchmark',
       },
       { k: 'Fraîcheur PC MATLAB', v: `updated_at < ${PC_STALE_MS / 1000} s` },
       { k: 'Fraîcheur ESP32', v: `cree_le < ${ESP32_STALE_MS / 1000} s` },
-      { k: 'Actions globales', v: 'Mode Jury (tiroir) · QR Code Mobile (modale)' },
+      { k: 'Actions globales', v: 'Mode Live BDD / CSV calé sur l’heure · Aide (tiroir) · QR Code Mobile (modale)' },
       { k: 'Hébergement', v: 'Vercel · npm run build sans configuration' },
     ],
   },
@@ -447,6 +449,63 @@ export default function BenchmarkPage() {
             </div>
           </GlassCard>
         </div>
+      </Stagger>
+
+      {/* Transparence sur le jeu de données réel */}
+      <Stagger>
+        <GlassCard interactive={false} className="p-5 sm:p-6">
+          <CardHeader
+            icon={<Database className="h-4 w-4 text-emerald-300" />}
+            title="Transparence — jeu de données réel"
+            subtitle="Fenêtre rejouée par MATLAB : 15/12/2026 14:00:00 → 16/12/2026 22:26:00"
+            right={<StatusPill tone="cyan">32,43 h · 5 839 pas de 20 s</StatusPill>}
+          />
+          <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              {
+                title: 'Relevés serveur',
+                value: '5 823',
+                sub: '39 NaN ventilateur interpolés',
+              },
+              {
+                title: 'Relevés ESP32',
+                value: '58 381 uniques',
+                sub: '58 449 bruts → 68 doublons (date, heure) supprimés',
+              },
+              {
+                title: 'Créneaux HH:MM:SS',
+                value: '4 320 / 4 320',
+                sub: '0 fenêtre vide ±10 s',
+              },
+              {
+                title: 'Colonnes 100 % NaN',
+                value: '3 colonnes',
+                sub: 'Temp_CPU2_C · Alim1_W · Alim2_W',
+              },
+            ].map((item) => (
+              <div
+                key={item.title}
+                className="rounded-xl border border-slate-800/80 bg-slate-950/50 px-3.5 py-3"
+              >
+                <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500">
+                  {item.title}
+                </p>
+                <p className="num mt-1 text-lg font-semibold text-slate-100">{item.value}</p>
+                <p className="mt-1 text-[11px] leading-relaxed text-slate-400">{item.sub}</p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-4 border-t border-slate-800/70 pt-3 text-[11px] leading-relaxed text-slate-500">
+            Constantes du jeu réel : <span className="num text-slate-400">Energie_Wh = 0,47</span> (soit{' '}
+            <span className="num text-slate-400">84,6 W</span>),{' '}
+            <span className="num text-slate-400">Datastore_libre_Go = 397</span>,{' '}
+            <span className="num text-slate-400">RAM_swap_Mo = 0</span>. Les scores affichés sont lus
+            directement dans <span className="num">benchmark_serveur_cri</span> (publiés par{' '}
+            <span className="num">benchmark_modeles_cri.m</span>) ; aucune valeur n’est recalculée
+            côté navigateur. Les valeurs de repli ne servent que si la table est vide ou
+            injoignable.
+          </p>
+        </GlassCard>
       </Stagger>
 
       {/* Schéma d'architecture interactif */}

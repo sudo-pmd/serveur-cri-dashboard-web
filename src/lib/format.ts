@@ -22,8 +22,82 @@ export function fmtSigned(value: number | null | undefined, digits = 2): string 
 
 export function parseDate(value: string | null | undefined): number | null {
   if (!value) return null;
-  const ts = Date.parse(value);
+  const text = value.trim();
+  if (!text) return null;
+  // Horodatage PC sans fuseau (« 2026-12-16 21:47:08 ») : interprété en heure locale.
+  const ts = Date.parse(text.includes(' ') ? text.replace(' ', 'T') : text);
   return Number.isFinite(ts) ? ts : null;
+}
+
+/** Date locale jj/mm/aaaa. */
+export function formatDate(value: string | number | null | undefined): string {
+  const ts = typeof value === 'number' ? value : parseDate(value);
+  if (ts === null) return DASH;
+  return new Date(ts).toLocaleDateString('fr-FR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  });
+}
+
+/** Date et heure locales : « 16/12/2026 à 21:47:08 ». */
+export function formatDateTimeFull(value: string | number | null | undefined): string {
+  const ts = typeof value === 'number' ? value : parseDate(value);
+  if (ts === null) return DASH;
+  return `${formatDate(ts)} à ${formatClock(ts)}`;
+}
+
+/** Écart en jours calendaires avec aujourd'hui (0 = aujourd'hui, 1 = hier). */
+export function calendarDayOffset(
+  value: string | number | null | undefined,
+  now = Date.now(),
+): number | null {
+  const ts = typeof value === 'number' ? value : parseDate(value);
+  if (ts === null) return null;
+  const then = new Date(ts);
+  then.setHours(0, 0, 0, 0);
+  const today = new Date(now);
+  today.setHours(0, 0, 0, 0);
+  return Math.round((today.getTime() - then.getTime()) / 86_400_000);
+}
+
+/** Libellé par rapport à aujourd'hui : « Aujourd'hui », « Hier », « Il y a 3 jours »… */
+export function relativeDayLabel(
+  value: string | number | null | undefined,
+  now = Date.now(),
+): string {
+  const days = calendarDayOffset(value, now);
+  if (days === null) return DASH;
+  if (days === 0) return 'Aujourd’hui';
+  if (days === 1) return 'Hier';
+  if (days === 2) return 'Avant-hier';
+  if (days > 2) return `Il y a ${days} jours`;
+  const future = Math.abs(days);
+  return `Dans ${future} jour${future > 1 ? 's' : ''}`;
+}
+
+/** Libellé court par rapport à aujourd'hui : « Aujourd'hui », « Hier », « Il y a 3 j ». */
+export function shortDayLabel(
+  value: string | number | null | undefined,
+  now = Date.now(),
+): string {
+  const days = calendarDayOffset(value, now);
+  if (days === null) return DASH;
+  if (days === 0) return 'Aujourd’hui';
+  if (days === 1) return 'Hier';
+  if (days === 2) return 'Avant-hier';
+  if (days > 2) return `Il y a ${days} j`;
+  return `Dans ${Math.abs(days)} j`;
+}
+
+/** Jour relatif + heure : « Hier 21:47:08 ». */
+export function formatRelativeDayClock(
+  value: string | number | null | undefined,
+  now = Date.now(),
+): string {
+  const ts = typeof value === 'number' ? value : parseDate(value);
+  if (ts === null) return DASH;
+  return `${shortDayLabel(ts, now)} ${formatClock(ts)}`;
 }
 
 /** Horodatage ISO ou ms → HH:MM:SS (heure locale du navigateur). */

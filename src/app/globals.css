@@ -92,6 +92,124 @@ body::before {
   font-size: 10px;
 }
 
+/* --- Châssis serveur animé (ServerChassis) --- */
+@keyframes fan-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.fan-spin {
+  animation: fan-spin var(--fan-period, 1.8s) linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.fan-paused {
+  animation-play-state: paused;
+}
+
+@keyframes fan-vibrate {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(0.9px, -0.7px);
+  }
+  50% {
+    transform: translate(-0.8px, 0.9px);
+  }
+  75% {
+    transform: translate(0.6px, 0.8px);
+  }
+}
+
+.fan-vibrate {
+  animation: fan-vibrate 0.18s linear infinite;
+}
+
+@keyframes air-dash {
+  to {
+    stroke-dashoffset: -240;
+  }
+}
+
+.air-flow {
+  animation: air-dash var(--air-period, 2s) linear infinite;
+}
+
+@keyframes led-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.led-breathe {
+  animation: led-breathe 1.6s ease-in-out infinite;
+}
+
+@keyframes led-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.led-pulse {
+  animation: led-pulse 0.9s ease-in-out infinite;
+}
+
+@keyframes ring-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.ring-pulse {
+  animation: ring-pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes sound-wave {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.55);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+.sound-wave {
+  animation: sound-wave var(--wave-period, 1.4s) ease-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fan-spin,
+  .fan-vibrate,
+  .air-flow,
+  .led-breathe,
+  .led-pulse,
+  .ring-pulse,
+  .sound-wave {
+    animation: none !important;
+  }
+}
+
 @layer utilities {
   .text-balance {
     text-wrap: balance;

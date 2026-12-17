@@ -252,7 +252,8 @@ export default function PredictionPage() {
   const temp = row?.temp_c ?? null;
   const margin = isNum(temp) ? TEMP_CRITICAL_C - temp : null;
   const disk = row?.disk_go ?? null;
-  const diskPct = diskFreePct(disk);
+  const diskPct = diskFreePct(disk, row);
+  const diskRef = isNum(row?.disk_ref_go) && (row?.disk_ref_go as number) > 0 ? (row?.disk_ref_go as number) : DISK_TOTAL_GO;
   const vent = row?.vent_pct ?? null;
   const swap = row?.ram_swap_mo ?? null;
   const ssh = row?.ssh_echec_min ?? null;
@@ -273,8 +274,8 @@ export default function PredictionPage() {
       name: 'Stockage disque',
       detail: 'Espace libre du datastore',
       value: `${fmt(disk, 1)} Go`,
-      sub: `libres · ${fmt(diskPct, 1)} % de ${fmt(DISK_TOTAL_GO, 0)} Go`,
-      threshold: `< ${DISK_ALERT_FREE_PCT} % libre (< ${fmtInt((DISK_TOTAL_GO * DISK_ALERT_FREE_PCT) / 100)} Go)`,
+      sub: `libres · ${fmt(diskPct, 1)} % de ${fmt(diskRef, 0)} Go`,
+      threshold: `< ${DISK_ALERT_FREE_PCT} % libre (< ${fmtInt((diskRef * DISK_ALERT_FREE_PCT) / 100)} Go)`,
       ...diskRow,
     });
 
@@ -354,7 +355,7 @@ export default function PredictionPage() {
   const minX = projection.data.length > 0 ? Math.floor(projection.data[0].x) : -10;
   const maxX = Math.ceil(projection.horizonX);
 
-  const freePctNow = diskFreePct(row?.disk_go);
+  const freePctNow = diskFreePct(row?.disk_go, row);
 
   return (
     <div className="space-y-5 sm:space-y-6">
@@ -578,7 +579,7 @@ export default function PredictionPage() {
                   value: `${fmt(disk, 1)} Go`,
                   tone: freePctNow !== null && freePctNow < DISK_ALERT_FREE_PCT ? 'amber' : 'emerald',
                 },
-                { label: 'Capacité de référence', value: `${fmt(DISK_TOTAL_GO, 0)} Go` },
+                { label: 'Capacité de référence', value: `${fmt(diskRef, 0)} Go` },
                 {
                   label: 'Espace libre (%)',
                   value: `${fmt(diskPct, 1)} %`,

@@ -90,9 +90,11 @@ export const SCENARIO_LABELS: Record<string, string> = {
   normal: 'Normal',
   panne_thermique: 'Panne thermique',
   usure_ventilateur: 'Usure ventilateur',
+  saturation_stockage: 'Saturation stockage',
   cyber_minage: 'Cyber · Minage caché',
   cyber_ddos: 'Cyber · DDoS',
   cyber_ssh: 'Cyber · Force brute SSH',
+  cyber_bruteforce: 'Cyber · Force brute SSH',
   force_brute_ssh: 'Cyber · Force brute SSH',
 };
 
@@ -105,6 +107,7 @@ export function scenarioLabel(scenario: string | null | undefined): string {
   if (key.includes('ssh') || key.includes('brute')) return 'Cyber · Force brute SSH';
   if (key.includes('ventilateur') || key.includes('usure')) return 'Usure ventilateur';
   if (key.includes('thermiq')) return 'Panne thermique';
+  if (key.includes('stockage') || key.includes('datastore')) return 'Saturation stockage';
   return scenario;
 }
 

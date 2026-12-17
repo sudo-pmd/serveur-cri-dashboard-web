@@ -21,8 +21,10 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   },
 });
 
-/** Les 4 tables Supabase exploitées par l'application. */
+/** Tables Supabase exploitées par l'application. */
 export const ETAT_TABLE = 'etat_courant_cri';
 export const HISTORY_TABLE = 'surveillance_serveur_cri';
 export const SOUND_TABLE = 'mesures_son_cri';
 export const BENCHMARK_TABLE = 'benchmark_serveur_cri';
+export const COMMAND_TABLE = 'commande_serveur_cri';
+export const SERVER_LIVE_TABLE = 'mesures_serveur_live_cri';
